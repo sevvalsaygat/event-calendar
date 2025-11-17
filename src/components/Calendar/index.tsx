@@ -23,6 +23,66 @@ import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
 dayjs.extend(utc);
 dayjs.extend(isSameOrBefore);
 
+const EVENT_COLOR_CLASSES = [
+  "bg-one",
+  "bg-two",
+  "bg-three",
+  "bg-four",
+  "bg-five",
+  "bg-six",
+  "bg-seven",
+  "bg-eight",
+  "bg-nine",
+  "bg-ten",
+  "bg-eleven",
+  "bg-twelve",
+  "bg-thirteen",
+  "bg-fourteen",
+  "bg-fifteen",
+  "bg-sixteen",
+  "bg-seventeen",
+  "bg-eighteen",
+  "bg-nineteen",
+  "bg-twenty",
+  "bg-twenty-one",
+  "bg-twenty-two",
+  "bg-twenty-three",
+  "bg-twenty-four",
+  "bg-twenty-five",
+  "bg-twenty-six",
+  "bg-twenty-seven",
+  "bg-twenty-eight",
+  "bg-twenty-nine",
+  "bg-thirty",
+  "bg-thirty-one",
+  "bg-thirty-two",
+  "bg-thirty-three",
+  "bg-thirty-four",
+  "bg-thirty-five",
+  "bg-thirty-six",
+  "bg-thirty-seven",
+  "bg-thirty-eight",
+  "bg-thirty-nine",
+  "bg-forty",
+];
+
+const getEventColorClass = (staffId?: string, shiftId?: string) => {
+  if (!staffId || !shiftId) {
+    return EVENT_COLOR_CLASSES[0];
+  }
+
+  const key = `${staffId}-${shiftId}`;
+  let hash = 0;
+
+  for (let i = 0; i < key.length; i++) {
+    hash = (hash << 5) - hash + key.charCodeAt(i);
+    hash |= 0;
+  }
+
+  const index = Math.abs(hash) % EVENT_COLOR_CLASSES.length;
+  return EVENT_COLOR_CLASSES[index];
+};
+
 type CalendarContainerProps = {
   schedule: ScheduleInstance;
   auth: UserInstance;
@@ -37,6 +97,13 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
   const [initialDate, setInitialDate] = useState<Date>(
     dayjs(schedule?.scheduleStartDate).toDate()
   );
+  const [selectedEvent, setSelectedEvent] = useState<{
+    staffName: string;
+    shiftName: string;
+    date: string;
+    startTime: string;
+    endTime: string;
+  } | null>(null);
 
   const getPlugins = () => {
     const plugins = [dayGridPlugin];
@@ -47,6 +114,10 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
 
   const getShiftById = (id: string) => {
     return schedule?.shifts?.find((shift: { id: string }) => id === shift.id);
+  };
+
+  const getStaffById = (id: string) => {
+    return schedule?.staffs?.find((staff: { id: string }) => id === staff.id);
   };
 
   const validDates = () => {
@@ -113,6 +184,8 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
       const shift = getShiftById(assignment.shiftId);
       const title = shift?.name || "Shift";
 
+      const colorClass = getEventColorClass(assignment.staffId, assignment.shiftId);
+
       const work: EventInput = {
         id: assignment.id,
         title: title,
@@ -122,7 +195,7 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
           staffId: assignment.staffId,
           shiftId: assignment.shiftId,
         },
-        className: `event ${
+        className: `event ${colorClass} ${
           assignment.isUpdated ? "highlight" : ""
         } ${!isValidDate ? "invalid-date" : ""}`,
       };
@@ -170,6 +243,26 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
     );
   };
 
+  const handleEventClick = (clickInfo: any) => {
+    const event = clickInfo.event;
+    const staffId = event.extendedProps?.staffId;
+    const shiftId = event.extendedProps?.shiftId;
+
+    const staff = getStaffById(staffId);
+    const shift = getShiftById(shiftId);
+
+    const startDate = dayjs(event.start);
+    const endDate = dayjs(event.end);
+
+    setSelectedEvent({
+      staffName: staff?.name || "Unknown Staff",
+      shiftName: shift?.name || event.title || "Unknown Shift",
+      date: startDate.format("DD.MM.YYYY"),
+      startTime: startDate.format("HH:mm"),
+      endTime: endDate.format("HH:mm"),
+    });
+  };
+
   return (
     <div className="calendar-section">
       <div className="calendar-wrapper">
@@ -214,6 +307,7 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
           eventContent={(eventInfo: any) => (
             <RenderEventContent eventInfo={eventInfo} />
           )}
+          eventClick={handleEventClick}
           datesSet={(info: any) => {
             const prevButton = document.querySelector(
               ".fc-prev-button"
@@ -266,6 +360,44 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
           }}
         />
       </div>
+      {selectedEvent && (
+        <div className="event-modal-overlay" onClick={() => setSelectedEvent(null)}>
+          <div className="event-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="event-modal-header">
+              <h3>Event Details</h3>
+              <button
+                className="event-modal-close"
+                onClick={() => setSelectedEvent(null)}
+                aria-label="Close"
+              >
+                ×
+              </button>
+            </div>
+            <div className="event-modal-content">
+              <div className="event-detail-row">
+                <span className="event-detail-label">Staff Name:</span>
+                <span className="event-detail-value">{selectedEvent.staffName}</span>
+              </div>
+              <div className="event-detail-row">
+                <span className="event-detail-label">Shift Name:</span>
+                <span className="event-detail-value">{selectedEvent.shiftName}</span>
+              </div>
+              <div className="event-detail-row">
+                <span className="event-detail-label">Date:</span>
+                <span className="event-detail-value">{selectedEvent.date}</span>
+              </div>
+              <div className="event-detail-row">
+                <span className="event-detail-label">Start Time:</span>
+                <span className="event-detail-value">{selectedEvent.startTime}</span>
+              </div>
+              <div className="event-detail-row">
+                <span className="event-detail-label">End Time:</span>
+                <span className="event-detail-value">{selectedEvent.endTime}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
