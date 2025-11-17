@@ -23,6 +23,66 @@ import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
 dayjs.extend(utc);
 dayjs.extend(isSameOrBefore);
 
+const EVENT_COLOR_CLASSES = [
+  "bg-one",
+  "bg-two",
+  "bg-three",
+  "bg-four",
+  "bg-five",
+  "bg-six",
+  "bg-seven",
+  "bg-eight",
+  "bg-nine",
+  "bg-ten",
+  "bg-eleven",
+  "bg-twelve",
+  "bg-thirteen",
+  "bg-fourteen",
+  "bg-fifteen",
+  "bg-sixteen",
+  "bg-seventeen",
+  "bg-eighteen",
+  "bg-nineteen",
+  "bg-twenty",
+  "bg-twenty-one",
+  "bg-twenty-two",
+  "bg-twenty-three",
+  "bg-twenty-four",
+  "bg-twenty-five",
+  "bg-twenty-six",
+  "bg-twenty-seven",
+  "bg-twenty-eight",
+  "bg-twenty-nine",
+  "bg-thirty",
+  "bg-thirty-one",
+  "bg-thirty-two",
+  "bg-thirty-three",
+  "bg-thirty-four",
+  "bg-thirty-five",
+  "bg-thirty-six",
+  "bg-thirty-seven",
+  "bg-thirty-eight",
+  "bg-thirty-nine",
+  "bg-forty",
+];
+
+const getEventColorClass = (staffId?: string, shiftId?: string) => {
+  if (!staffId || !shiftId) {
+    return EVENT_COLOR_CLASSES[0];
+  }
+
+  const key = `${staffId}-${shiftId}`;
+  let hash = 0;
+
+  for (let i = 0; i < key.length; i++) {
+    hash = (hash << 5) - hash + key.charCodeAt(i);
+    hash |= 0;
+  }
+
+  const index = Math.abs(hash) % EVENT_COLOR_CLASSES.length;
+  return EVENT_COLOR_CLASSES[index];
+};
+
 type CalendarContainerProps = {
   schedule: ScheduleInstance;
   auth: UserInstance;
@@ -113,6 +173,8 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
       const shift = getShiftById(assignment.shiftId);
       const title = shift?.name || "Shift";
 
+      const colorClass = getEventColorClass(assignment.staffId, assignment.shiftId);
+
       const work: EventInput = {
         id: assignment.id,
         title: title,
@@ -122,7 +184,7 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
           staffId: assignment.staffId,
           shiftId: assignment.shiftId,
         },
-        className: `event ${
+        className: `event ${colorClass} ${
           assignment.isUpdated ? "highlight" : ""
         } ${!isValidDate ? "invalid-date" : ""}`,
       };

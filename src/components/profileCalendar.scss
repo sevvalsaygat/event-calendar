@@ -32,12 +32,7 @@
   min-height: 400px;
 }
 
-.staff-calendar-container {
-  width: 100%;
-  margin: 0 auto;
-  display: flex;
-  gap: 20px;
-
+.calendar-section {
   .event-content {
     display: flex;
     align-items: center;
@@ -145,52 +140,52 @@
   }
 
   .bg-one {
-    background: #fcc729;
+    background: #fcc729 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-two {
-    background: #ff8847;
+    background: #ff8847 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-three {
-    background: #c0c033;
+    background: #c0c033 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-four {
-    background: #32a852;
+    background: #32a852 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-five {
-    background: #32a8a2;
+    background: #32a8a2 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-six {
-    background: #327ba8;
+    background: #327ba8 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-seven {
-    background: #3244a8;
+    background: #3244a8 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-eight {
-    background: #5a32a8;
+    background: #5a32a8 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-nine {
-    background: #a832a4;
+    background: #a832a4 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-ten {
-    background: #fffe88;
+    background: #fffe88 !important;
     border: 1px solid #000000;
 
     .fc-event-main {
@@ -199,192 +194,153 @@
   }
 
   .bg-eleven {
-    background: #c2068a;
+    background: #c2068a !important;
     border: 1px solid #ffffff;
   }
 
   .bg-twelve {
-    background: #c28d06;
+    background: #c28d06 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-thirteen {
-    background: #a2c206;
+    background: #a2c206 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-fourteen {
-    background: #3bc206;
+    background: #3bc206 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-fifteen {
-    background: #108f7c;
+    background: #108f7c !important;
     border: 1px solid #ffffff;
   }
 
   .bg-sixteen {
-    background: #10278f;
+    background: #10278f !important;
     border: 1px solid #ffffff;
   }
 
   .bg-seventeen {
-    background: #51108f;
+    background: #51108f !important;
     border: 1px solid #ffffff;
   }
 
   .bg-eighteen {
-    background: #118f22;
+    background: #118f22 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-nineteen {
-    background: #620878;
+    background: #620878 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-twenty {
-    background: #40690a;
+    background: #40690a !important;
     border: 1px solid #ffffff;
   }
 
   .bg-twenty-one {
-    background: #81f4cf;
+    background: #81f4cf !important;
     border: 1px solid #ffffff;
   }
 
   .bg-twenty-two {
-    background: #09aa1d;
+    background: #09aa1d !important;
     border: 1px solid #ffffff;
   }
 
   .bg-twenty-three {
-    background: #60d3e1;
+    background: #60d3e1 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-twenty-four {
-    background: #8de149;
+    background: #8de149 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-twenty-five {
-    background: #74db6c;
+    background: #74db6c !important;
     border: 1px solid #ffffff;
   }
 
   .bg-twenty-six {
-    background: #47216b;
+    background: #47216b !important;
     border: 1px solid #ffffff;
   }
 
   .bg-twenty-seven {
-    background: #447804;
+    background: #447804 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-twenty-eight {
-    background: #933862;
+    background: #933862 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-twenty-nine {
-    background: #7ff932;
+    background: #7ff932 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-thirty {
-    background: #2a7626;
+    background: #2a7626 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-thirty-one {
-    background: #b6065f;
+    background: #b6065f !important;
     border: 1px solid #ffffff;
   }
 
   .bg-thirty-two {
-    background: #52e6d3;
+    background: #52e6d3 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-thirty-three {
-    background: #c8b062;
+    background: #c8b062 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-thirty-four {
-    background: #a749b7;
+    background: #a749b7 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-thirty-five {
-    background: #c1e87c;
+    background: #c1e87c !important;
     border: 1px solid #ffffff;
   }
 
   .bg-thirty-six {
-    background: #13249d;
+    background: #13249d !important;
     border: 1px solid #ffffff;
   }
 
   .bg-thirty-seven {
-    background: #01c40b;
+    background: #01c40b !important;
     border: 1px solid #ffffff;
   }
 
   .bg-thirty-eight {
-    background: #2e6332;
+    background: #2e6332 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-thirty-nine {
-    background: #70ae19;
+    background: #70ae19 !important;
     border: 1px solid #ffffff;
   }
 
   .bg-forty {
-    background: #b3524c;
+    background: #b3524c !important;
     border: 1px solid #ffffff;
-  }
-
-  .staffs {
-    width: 32%;
-    margin-right: 3%;
-    height: inherit;
-    overflow-y: auto;
-    margin-bottom: auto;
-    text-transform: capitalize;
-
-    &::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    &::-webkit-scrollbar-track {
-      background: #ffffff;
-      box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.2);
-    }
-
-    &::-webkit-scrollbar-thumb {
-      background: #19979c;
-      border-radius: 4px;
-      border: 1px solid #ffffff;
-    }
-
-    div {
-      border-bottom: 1px solid #dddddd;
-      display: flex;
-      align-items: center;
-      min-height: 32px;
-      margin: 4px;
-      padding-left: 8px;
-      transition: all 0.3s;
-      cursor: pointer;
-
-      &:last-child {
-        border-bottom: none;
-      }
-    }
   }
 }
 
