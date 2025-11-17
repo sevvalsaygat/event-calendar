@@ -2,7 +2,7 @@
 /* eslint-disable prefer-const */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { ScheduleInstance } from "../../models/schedule";
 import type { UserInstance } from "../../models/user";
@@ -83,6 +83,56 @@ const getEventColorClass = (staffId?: string, shiftId?: string) => {
   return EVENT_COLOR_CLASSES[index];
 };
 
+const COLOR_CLASS_TO_HEX: Record<string, string> = {
+  "bg-one": "#fcc729",
+  "bg-two": "#ff8847",
+  "bg-three": "#c0c033",
+  "bg-four": "#32a852",
+  "bg-five": "#32a8a2",
+  "bg-six": "#327ba8",
+  "bg-seven": "#3244a8",
+  "bg-eight": "#5a32a8",
+  "bg-nine": "#a832a4",
+  "bg-ten": "#fffe88",
+  "bg-eleven": "#c2068a",
+  "bg-twelve": "#c28d06",
+  "bg-thirteen": "#a2c206",
+  "bg-fourteen": "#3bc206",
+  "bg-fifteen": "#108f7c",
+  "bg-sixteen": "#10278f",
+  "bg-seventeen": "#51108f",
+  "bg-eighteen": "#118f22",
+  "bg-nineteen": "#620878",
+  "bg-twenty": "#40690a",
+  "bg-twenty-one": "#81f4cf",
+  "bg-twenty-two": "#09aa1d",
+  "bg-twenty-three": "#60d3e1",
+  "bg-twenty-four": "#8de149",
+  "bg-twenty-five": "#74db6c",
+  "bg-twenty-six": "#47216b",
+  "bg-twenty-seven": "#447804",
+  "bg-twenty-eight": "#933862",
+  "bg-twenty-nine": "#7ff932",
+  "bg-thirty": "#2a7626",
+  "bg-thirty-one": "#b6065f",
+  "bg-thirty-two": "#52e6d3",
+  "bg-thirty-three": "#c8b062",
+  "bg-thirty-four": "#a749b7",
+  "bg-thirty-five": "#c1e87c",
+  "bg-thirty-six": "#13249d",
+  "bg-thirty-seven": "#01c40b",
+  "bg-thirty-eight": "#2e6332",
+  "bg-thirty-nine": "#70ae19",
+  "bg-forty": "#b3524c",
+};
+
+const hexToRgba = (hex: string, alpha: number) => {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
+
 type CalendarContainerProps = {
   schedule: ScheduleInstance;
   auth: UserInstance;
@@ -93,6 +143,7 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
 
   const [events, setEvents] = useState<EventInput[]>([]);
   const [highlightedDates, setHighlightedDates] = useState<string[]>([]);
+  const [pairDatesMap, setPairDatesMap] = useState<Record<string, string>>({});
   const [selectedStaffId, setSelectedStaffId] = useState<string | null>(null);
   const [initialDate, setInitialDate] = useState<Date>(
     dayjs(schedule?.scheduleStartDate).toDate()
@@ -104,6 +155,27 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
     startTime: string;
     endTime: string;
   } | null>(null);
+
+  const staffColorMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    if (schedule?.staffs && schedule.staffs.length > 0) {
+      const sortedStaffs = [...schedule.staffs].sort((a: any, b: any) => 
+        a.id.localeCompare(b.id)
+      );
+      
+      sortedStaffs.forEach((staff: any, index: number) => {
+        map[staff.id] = EVENT_COLOR_CLASSES[index % EVENT_COLOR_CLASSES.length];
+      });
+    }
+    return map;
+  }, [schedule?.staffs]);
+
+  const getStaffColorClassById = (staffId?: string): string => {
+    if (!staffId) {
+      return EVENT_COLOR_CLASSES[0];
+    }
+    return staffColorMap[staffId] || EVENT_COLOR_CLASSES[0];
+  };
 
   const getPlugins = () => {
     const plugins = [dayGridPlugin];
@@ -162,7 +234,6 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
         continue;
       }
 
-      // Fix malformed dates (e.g., "2025-10-11T017:30:00.000Z" -> "2025-10-11T17:30:00.000Z")
       let fixedStart = assignment.shiftStart.replace(/T0+(\d{1,2}):/, (_match, hour) => {
         return `T${hour.padStart(2, '0')}:`;
       });
@@ -170,7 +241,6 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
         return `T${hour.padStart(2, '0')}:`;
       });
 
-      // Validate dates can be parsed
       const startDate = dayjs(fixedStart);
       const endDate = dayjs(fixedEnd);
       
@@ -216,7 +286,25 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
       if (offDays?.includes(transformedDate)) highlightedDates.push(date);
     });
 
+    const selectedStaff = schedule?.staffs?.find(
+      (staff: any) => staff.id === selectedStaffId
+    );
+    const pairList = selectedStaff?.pairList || [];
+    const pairDates: Record<string, string> = {};
+
+    pairList.forEach((pair: any) => {
+      if (pair.startDate && pair.endDate && pair.staffId) {
+        const pairDateRange = getDatesBetween(pair.startDate, pair.endDate);
+        const pairedStaffColorClass = getStaffColorClassById(pair.staffId);
+        
+        pairDateRange.forEach((date) => {
+          pairDates[date] = pairedStaffColorClass;
+        });
+      }
+    });
+
     setHighlightedDates(highlightedDates);
+    setPairDatesMap(pairDates);
     setEvents(works);
   };
 
@@ -347,12 +435,21 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
             const isHighlighted = highlightedDates.includes(
               dayjs(date).format("DD-MM-YYYY")
             );
+            const dateKey = dayjs(date).format("DD-MM-YYYY");
+            const isPairDate = pairDatesMap[dateKey];
+            const pairColorClass = isPairDate ? pairDatesMap[dateKey] : null;
+            const pairColor = pairColorClass ? COLOR_CLASS_TO_HEX[pairColorClass] : null;
 
             return (
               <div
                 className={`${found ? "" : "date-range-disabled"} ${
                   isHighlighted ? "highlighted-date-orange" : ""
-                } highlightedPair`}
+                } ${isPairDate ? "highlightedPair" : ""}`}
+                style={
+                  isPairDate && pairColor
+                    ? { borderBottomColor: hexToRgba(pairColor, 0.5) }
+                    : undefined
+                }
               >
                 {dayjs(date).date()}
               </div>

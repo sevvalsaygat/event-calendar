@@ -385,8 +385,8 @@
 }
 
 .highlightedPair {
-  content: "";
-  border-bottom: 5px solid rgba(194, 6, 138, 0.5) !important;
+  border-bottom-width: 5px;
+  border-bottom-style: solid;
 }
 
 .event-modal-overlay {
