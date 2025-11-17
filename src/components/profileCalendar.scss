@@ -385,8 +385,9 @@
 }
 
 .highlightedPair {
-  content: "";
-  border-bottom: 5px solid rgba(194, 6, 138, 0.5) !important;
+  // Color is applied via inline styles for dynamic pairing colors
+  border-bottom-width: 5px;
+  border-bottom-style: solid;
 }
 
 .event-modal-overlay {
