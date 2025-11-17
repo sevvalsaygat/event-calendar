@@ -49,10 +49,6 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
     return schedule?.shifts?.find((shift: { id: string }) => id === shift.id);
   };
 
-  const getAssigmentById = (id: string) => {
-    return schedule?.assignments?.find((assign) => id === assign.id);
-  };
-
   const validDates = () => {
     const dates = [];
     let currentDate = dayjs(schedule.scheduleStartDate);
@@ -89,22 +85,45 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
     ) || [];
 
     for (let i = 0; i < filteredAssignments.length; i++) {
-      const assignmentDate = dayjs
-        .utc(filteredAssignments[i]?.shiftStart)
-        .format("YYYY-MM-DD");
+      const assignment = filteredAssignments[i];
+      
+      if (!assignment?.shiftStart || !assignment?.shiftEnd) {
+        continue;
+      }
+
+      // Fix malformed dates (e.g., "2025-10-11T017:30:00.000Z" -> "2025-10-11T17:30:00.000Z")
+      let fixedStart = assignment.shiftStart.replace(/T0+(\d{1,2}):/, (_match, hour) => {
+        return `T${hour.padStart(2, '0')}:`;
+      });
+      let fixedEnd = assignment.shiftEnd.replace(/T0+(\d{1,2}):/, (_match, hour) => {
+        return `T${hour.padStart(2, '0')}:`;
+      });
+
+      // Validate dates can be parsed
+      const startDate = dayjs(fixedStart);
+      const endDate = dayjs(fixedEnd);
+      
+      if (!startDate.isValid() || !endDate.isValid()) {
+        continue;
+      }
+
+      const assignmentDate = startDate.format("YYYY-MM-DD");
       const isValidDate = validDates().includes(assignmentDate);
 
-      const work = {
-        id: filteredAssignments[i]?.id,
-        title: getShiftById(filteredAssignments[i]?.shiftId)?.name,
-        duration: "01:00",
-        date: assignmentDate,
-        staffId: filteredAssignments[i]?.staffId,
-        shiftId: filteredAssignments[i]?.shiftId,
+      const shift = getShiftById(assignment.shiftId);
+      const title = shift?.name || "Shift";
+
+      const work: EventInput = {
+        id: assignment.id,
+        title: title,
+        start: fixedStart,
+        end: fixedEnd,
+        extendedProps: {
+          staffId: assignment.staffId,
+          shiftId: assignment.shiftId,
+        },
         className: `event ${
-          getAssigmentById(filteredAssignments[i]?.id)?.isUpdated
-            ? "highlight"
-            : ""
+          assignment.isUpdated ? "highlight" : ""
         } ${!isValidDate ? "invalid-date" : ""}`,
       };
       works.push(work);
@@ -129,14 +148,19 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
   };
 
   useEffect(() => {
-    const firstStaffId = schedule?.staffs?.[0]?.id;
-    setSelectedStaffId(firstStaffId);
-    generateStaffBasedCalendar();
+    if (schedule?.staffs && schedule.staffs.length > 0) {
+      const firstStaffId = schedule.staffs[0].id;
+      if (!selectedStaffId) {
+        setSelectedStaffId(firstStaffId);
+      }
+    }
   }, [schedule]);
 
   useEffect(() => {
-    generateStaffBasedCalendar();
-  }, [selectedStaffId]);
+    if (selectedStaffId && schedule?.assignments) {
+      generateStaffBasedCalendar();
+    }
+  }, [selectedStaffId, schedule]);
 
   const RenderEventContent = ({ eventInfo }: any) => {
     return (
