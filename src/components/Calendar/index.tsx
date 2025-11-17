@@ -154,13 +154,13 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
         setSelectedStaffId(firstStaffId);
       }
     }
-  }, [schedule]);
+  }, [JSON.stringify({schedule})]);
 
   useEffect(() => {
     if (selectedStaffId && schedule?.assignments) {
       generateStaffBasedCalendar();
     }
-  }, [selectedStaffId, schedule]);
+  }, [JSON.stringify({selectedStaffId, schedule})]);
 
   const RenderEventContent = ({ eventInfo }: any) => {
     return (
