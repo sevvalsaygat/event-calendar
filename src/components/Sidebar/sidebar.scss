@@ -130,18 +130,24 @@
     background: rgba(255, 255, 255, 0.418);
     border-color: rgba(255, 255, 255, 0.281);
     border-radius: 0 10px 10px 0;
+    color: #ffffff;
+    font-weight: 600;
+
+    span {
+      color: #ffffff;
+    }
   }
 
   &.active {
     background: rgba(255, 255, 255, 0.256);
     border: 1px solid rgba(255, 255, 255, 0.391);
-    border-left: 3px solid #43d3d8;
+    border-left: 20px solid #43d3d8;
     border-radius: 0 10px 10px 0;
-    font-weight: 700;
+    font-weight: 600;
     color: #ffffff;
 
     span {
-      font-weight: 700;
+      font-weight: 600;
     }
   }
 
