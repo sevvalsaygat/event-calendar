@@ -126,9 +126,10 @@ const hexToRgba = (hex: string, alpha: number) => {
 type CalendarContainerProps = {
   schedule: ScheduleInstance;
   auth: UserInstance;
+  selectedStaffId: string | null;
 };
 
-const CalendarContainer = ({ schedule: scheduleProp, auth }: CalendarContainerProps) => {
+const CalendarContainer = ({ schedule: scheduleProp, auth, selectedStaffId: selectedStaffIdProp }: CalendarContainerProps) => {
   const dispatch = useDispatch();
   const scheduleFromRedux = useSelector(getSchedule);
   const schedule = scheduleFromRedux?.scheduleId ? scheduleFromRedux : scheduleProp;
@@ -137,7 +138,6 @@ const CalendarContainer = ({ schedule: scheduleProp, auth }: CalendarContainerPr
   const [events, setEvents] = useState<EventInput[]>([]);
   const [highlightedDates, setHighlightedDates] = useState<string[]>([]);
   const [pairDatesMap, setPairDatesMap] = useState<Record<string, string>>({});
-  const [selectedStaffId, setSelectedStaffId] = useState<string | null>(null);
   const [initialDate, setInitialDate] = useState<Date>(
     dayjs(schedule?.scheduleStartDate).toDate()
   );
@@ -232,7 +232,7 @@ const CalendarContainer = ({ schedule: scheduleProp, auth }: CalendarContainerPr
     const works: EventInput[] = [];
 
     const filteredAssignments = schedule?.assignments?.filter(
-      (assign) => assign.staffId === selectedStaffId
+      (assign) => assign.staffId === selectedStaffIdProp
     ) || [];
 
     for (let i = 0; i < filteredAssignments.length; i++) {
@@ -282,7 +282,7 @@ const CalendarContainer = ({ schedule: scheduleProp, auth }: CalendarContainerPr
     }
 
     const offDays = schedule?.staffs?.find(
-      (staff) => staff.id === selectedStaffId
+      (staff) => staff.id === selectedStaffIdProp
     )?.offDays;
     const dates = getDatesBetween(
       dayjs(schedule.scheduleStartDate).format("DD.MM.YYYY"),
@@ -296,7 +296,7 @@ const CalendarContainer = ({ schedule: scheduleProp, auth }: CalendarContainerPr
     });
 
     const selectedStaff = schedule?.staffs?.find(
-      (staff: any) => staff.id === selectedStaffId
+      (staff: any) => staff.id === selectedStaffIdProp
     );
     const pairList = selectedStaff?.pairList || [];
     const pairDates: Record<string, string> = {};
@@ -319,19 +319,10 @@ const CalendarContainer = ({ schedule: scheduleProp, auth }: CalendarContainerPr
   };
 
   useEffect(() => {
-    if (schedule?.staffs && schedule.staffs.length > 0) {
-      const firstStaffId = schedule.staffs[0].id;
-      if (!selectedStaffId) {
-        setSelectedStaffId(firstStaffId);
-      }
-    }
-  }, [JSON.stringify({schedule})]);
-
-  useEffect(() => {
-    if (selectedStaffId && schedule?.assignments) {
+    if (selectedStaffIdProp && schedule?.assignments) {
       generateStaffBasedCalendar();
     }
-  }, [JSON.stringify({selectedStaffId, schedule})]);
+  }, [JSON.stringify({selectedStaffIdProp, schedule})]);
 
   const RenderEventContent = ({ eventInfo }: any) => {
     return (
@@ -404,27 +395,6 @@ const CalendarContainer = ({ schedule: scheduleProp, auth }: CalendarContainerPr
   return (
     <div className="calendar-section">
       <div className="calendar-wrapper">
-        <div className="staff-list">
-          {schedule?.staffs?.map((staff: any) => (
-            <div
-              key={staff.id}
-              onClick={() => setSelectedStaffId(staff.id)}
-              className={`staff ${
-                staff.id === selectedStaffId ? "active" : ""
-              }`}
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                height="20px"
-                viewBox="0 -960 960 960"
-                width="20px"
-              >
-                <path d="M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-160v-112q0-34 17-62.5t47-43.5q60-30 124.5-46T480-440q67 0 131.5 16T736-378q30 15 47 43.5t17 62.5v112H160Zm320-400q33 0 56.5-23.5T560-640q0-33-23.5-56.5T480-720q-33 0-56.5 23.5T400-640q0 33 23.5 56.5T480-560Zm160 228v92h80v-32q0-11-5-20t-15-14q-14-8-29.5-14.5T640-332Zm-240-21v53h160v-53q-20-4-40-5.5t-40-1.5q-20 0-40 1.5t-40 5.5ZM240-240h80v-92q-15 5-30.5 11.5T260-306q-10 5-15 14t-5 20v32Zm400 0H320h320ZM480-640Z" />
-              </svg>
-              <span>{staff.name}</span>
-            </div>
-          ))}
-        </div>
         <FullCalendar
           ref={calendarRef}
           locale={auth.language}

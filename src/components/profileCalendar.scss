@@ -1,9 +1,22 @@
 .profile-calendar-container {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: 20px;
   padding: 20px;
+  padding-left: 320px; // Account for fixed sidebar width (300px + 20px gap)
   background-color: #f9f9f9;
+  min-height: 100vh;
+  align-items: flex-start;
+}
+
+.right-content-area {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 auto;
 }
 
 .profile-section {
@@ -25,7 +38,8 @@
   padding: 16px;
   border-radius: 8px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
-  /* height: 100%; */
+  flex: 1;
+  min-width: 0;
 }
 
 .calendar-wrapper {
@@ -344,45 +358,6 @@
   }
 }
 
-.staff-list {
-  margin: auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-
-  .staff {
-    min-height: 32px;
-    padding: 0 12px;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    background: #ffffff;
-    color: #19979c;
-    border: 1px solid #19979c;
-    border-radius: 8px;
-    text-transform: capitalize;
-    transition: all 0.3s;
-    cursor: pointer;
-
-    svg path {
-      fill: #19979c;
-      transition: all 0.3s;
-    }
-
-    &.active {
-      background: #19979c;
-      color: #ffffff;
-
-      svg path {
-        fill: #ffffff;
-      }
-    }
-
-    p {
-      color: inherit;
-    }
-  }
-}
 
 .highlightedPair {
   border-bottom-width: 5px;
