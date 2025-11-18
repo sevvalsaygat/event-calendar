@@ -3,9 +3,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 
 import type { ScheduleInstance } from "../../models/schedule";
 import type { UserInstance } from "../../models/user";
+import { updateAssignment } from "../../store/schedule/actions";
+import { getSchedule } from "../../store/schedule/selector";
 
 import FullCalendar from "@fullcalendar/react";
 
@@ -138,7 +141,12 @@ type CalendarContainerProps = {
   auth: UserInstance;
 };
 
-const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
+const CalendarContainer = ({ schedule: scheduleProp, auth }: CalendarContainerProps) => {
+  const dispatch = useDispatch();
+  // Get schedule from Redux selector to ensure we have the latest state
+  const scheduleFromRedux = useSelector(getSchedule);
+  // Use Redux schedule if available (has scheduleId), otherwise fall back to prop
+  const schedule = scheduleFromRedux?.scheduleId ? scheduleFromRedux : scheduleProp;
   const calendarRef = useRef<FullCalendar>(null);
 
   const [events, setEvents] = useState<EventInput[]>([]);
@@ -351,6 +359,53 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
     });
   };
 
+  const handleEventDrop = (dropInfo: any) => {
+    const event = dropInfo.event;
+    const assignmentId = event.id;
+
+    // Get the original assignment from Redux schedule data
+    const currentSchedule = scheduleFromRedux?.scheduleId ? scheduleFromRedux : scheduleProp;
+    const originalAssignment = currentSchedule?.assignments?.find(
+      (assign: any) => assign.id === assignmentId
+    );
+
+    if (!originalAssignment) {
+      return;
+    }
+
+    // Parse the original assignment times
+    const originalStart = dayjs(originalAssignment.shiftStart);
+    const originalEnd = dayjs(originalAssignment.shiftEnd);
+
+    // Get the new date from the dropped event (FullCalendar updates the event's date)
+    const newDate = dayjs(dropInfo.event.start);
+
+    // Preserve the original time (hours, minutes, seconds) but use the new date
+    const newShiftStart = newDate
+      .hour(originalStart.hour())
+      .minute(originalStart.minute())
+      .second(originalStart.second())
+      .millisecond(0)
+      .toISOString();
+
+    // Calculate the duration between original start and end to preserve it
+    const duration = originalEnd.diff(originalStart, "millisecond");
+
+    // Apply the same duration to the new start time
+    const newShiftEnd = dayjs(newShiftStart)
+      .add(duration, "millisecond")
+      .toISOString();
+
+    // Dispatch the update action to Redux to persist the change
+    dispatch(
+      updateAssignment({
+        assignmentId,
+        shiftStart: newShiftStart,
+        shiftEnd: newShiftEnd,
+      }) as any
+    );
+  };
+
   return (
     <div className="calendar-section">
       <div className="calendar-wrapper">
@@ -396,6 +451,7 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
             <RenderEventContent eventInfo={eventInfo} />
           )}
           eventClick={handleEventClick}
+          eventDrop={handleEventDrop}
           datesSet={(info: any) => {
             const prevButton = document.querySelector(
               ".fc-prev-button"
