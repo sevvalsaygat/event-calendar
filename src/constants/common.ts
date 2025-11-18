@@ -6,3 +6,4 @@ export const SESSION_KEY_ROLES = "__smartmaple__user__roles__";
 export const SESSION_KEY_ORGANIZATION_ID = "__smartmaple__user__organization_id__";
 export const SESSION_KEY_DEPARTMENT_ID = "__smartmaple__user__department_id__";
 export const SESSION_KEY_LANGUAGE = "__smartmaple__language__";
+export const STORAGE_KEY_SCHEDULE_ASSIGNMENTS = "__smartmaple__schedule_assignments__";

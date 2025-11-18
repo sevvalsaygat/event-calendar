@@ -7,6 +7,8 @@ import types from './types';
 
 import type { ErrorBE } from '../../utils/types';
 import type { ScheduleInstance } from '../../models/schedule';
+import Storage from '../../utils/storage';
+import { STORAGE_KEY_SCHEDULE_ASSIGNMENTS } from '../../constants/common';
 
 export interface ScheduleState {
   errors: ErrorBE;
@@ -57,6 +59,22 @@ const scheduleReducer: any = {
       }
       return assignment;
     });
+
+    // Persist assignment updates to localStorage
+    // Store updates keyed by scheduleId to ensure updates apply to correct schedule
+    const scheduleId = state.schedule?.scheduleId;
+    if (scheduleId) {
+      const persistedUpdates = Storage.get(STORAGE_KEY_SCHEDULE_ASSIGNMENTS) || {};
+      if (!persistedUpdates[scheduleId]) {
+        persistedUpdates[scheduleId] = {};
+      }
+      persistedUpdates[scheduleId][payload.assignmentId] = {
+        shiftStart: payload.shiftStart,
+        shiftEnd: payload.shiftEnd,
+        isUpdated: true,
+      };
+      Storage.set(STORAGE_KEY_SCHEDULE_ASSIGNMENTS, persistedUpdates);
+    }
 
     return {
       ...state,
