@@ -69,21 +69,9 @@ const EVENT_COLOR_CLASSES = [
   "bg-forty",
 ];
 
-const getEventColorClass = (staffId?: string, shiftId?: string) => {
-  if (!staffId || !shiftId) {
-    return EVENT_COLOR_CLASSES[0];
-  }
-
-  const key = `${staffId}-${shiftId}`;
-  let hash = 0;
-
-  for (let i = 0; i < key.length; i++) {
-    hash = (hash << 5) - hash + key.charCodeAt(i);
-    hash |= 0;
-  }
-
-  const index = Math.abs(hash) % EVENT_COLOR_CLASSES.length;
-  return EVENT_COLOR_CLASSES[index];
+// Helper function to create a unique key from staff ID and name
+const getStaffUniqueKey = (staffId: string, staffName: string): string => {
+  return `${staffId}-${staffName}`;
 };
 
 const COLOR_CLASS_TO_HEX: Record<string, string> = {
@@ -167,22 +155,41 @@ const CalendarContainer = ({ schedule: scheduleProp, auth }: CalendarContainerPr
   const staffColorMap = useMemo(() => {
     const map: Record<string, string> = {};
     if (schedule?.staffs && schedule.staffs.length > 0) {
-      const sortedStaffs = [...schedule.staffs].sort((a: any, b: any) => 
-        a.id.localeCompare(b.id)
-      );
+      // Sort staff by ID first, then by name for consistent ordering
+      const sortedStaffs = [...schedule.staffs].sort((a: any, b: any) => {
+        const idCompare = a.id.localeCompare(b.id);
+        if (idCompare !== 0) return idCompare;
+        return a.name.localeCompare(b.name);
+      });
       
+      // Use unique key (ID + name) for color assignment
       sortedStaffs.forEach((staff: any, index: number) => {
-        map[staff.id] = EVENT_COLOR_CLASSES[index % EVENT_COLOR_CLASSES.length];
+        const uniqueKey = getStaffUniqueKey(staff.id, staff.name);
+        map[uniqueKey] = EVENT_COLOR_CLASSES[index % EVENT_COLOR_CLASSES.length];
       });
     }
     return map;
   }, [schedule?.staffs]);
 
-  const getStaffColorClassById = (staffId?: string): string => {
+  const getStaffColorClassById = (staffId?: string, staffName?: string): string => {
     if (!staffId) {
       return EVENT_COLOR_CLASSES[0];
     }
-    return staffColorMap[staffId] || EVENT_COLOR_CLASSES[0];
+    
+    // If staffName is provided, use unique key; otherwise try to find staff by ID
+    if (staffName) {
+      const uniqueKey = getStaffUniqueKey(staffId, staffName);
+      return staffColorMap[uniqueKey] || EVENT_COLOR_CLASSES[0];
+    }
+    
+    // Fallback: try to find staff by ID to get name
+    const staff = schedule?.staffs?.find((s: any) => s.id === staffId);
+    if (staff) {
+      const uniqueKey = getStaffUniqueKey(staff.id, staff.name);
+      return staffColorMap[uniqueKey] || EVENT_COLOR_CLASSES[0];
+    }
+    
+    return EVENT_COLOR_CLASSES[0];
   };
 
   const getPlugins = () => {
@@ -262,7 +269,10 @@ const CalendarContainer = ({ schedule: scheduleProp, auth }: CalendarContainerPr
       const shift = getShiftById(assignment.shiftId);
       const title = shift?.name || "Shift";
 
-      const colorClass = getEventColorClass(assignment.staffId, assignment.shiftId);
+      // Get staff name for unique color assignment
+      const staff = getStaffById(assignment.staffId);
+      // Use staff color from staffColorMap to ensure each staff member has a unique color
+      const colorClass = getStaffColorClassById(assignment.staffId, staff?.name);
 
       const work: EventInput = {
         id: assignment.id,
@@ -303,7 +313,9 @@ const CalendarContainer = ({ schedule: scheduleProp, auth }: CalendarContainerPr
     pairList.forEach((pair: any) => {
       if (pair.startDate && pair.endDate && pair.staffId) {
         const pairDateRange = getDatesBetween(pair.startDate, pair.endDate);
-        const pairedStaffColorClass = getStaffColorClassById(pair.staffId);
+        // Get staff name for unique color assignment
+        const pairedStaff = getStaffById(pair.staffId);
+        const pairedStaffColorClass = getStaffColorClassById(pair.staffId, pairedStaff?.name);
         
         pairDateRange.forEach((date) => {
           pairDates[date] = pairedStaffColorClass;
