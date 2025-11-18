@@ -24,13 +24,10 @@ function* asyncFetchSchedule({
     const response = scheduleReponse;
     let scheduleData: ScheduleInstance = response.data;
 
-    // Load persisted assignment updates from localStorage
-    // Updates are stored by scheduleId to ensure they apply to the correct schedule
     const allPersistedUpdates = Storage.get(STORAGE_KEY_SCHEDULE_ASSIGNMENTS) || {};
     const scheduleId = scheduleData.scheduleId;
     const persistedUpdates = scheduleId ? (allPersistedUpdates[scheduleId] || {}) : {};
     
-    // Merge persisted updates with fetched schedule data
     if (scheduleData.assignments && Object.keys(persistedUpdates).length > 0) {
       scheduleData = {
         ...scheduleData,

@@ -60,8 +60,6 @@ const scheduleReducer: any = {
       return assignment;
     });
 
-    // Persist assignment updates to localStorage
-    // Store updates keyed by scheduleId to ensure updates apply to correct schedule
     const scheduleId = state.schedule?.scheduleId;
     if (scheduleId) {
       const persistedUpdates = Storage.get(STORAGE_KEY_SCHEDULE_ASSIGNMENTS) || {};

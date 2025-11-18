@@ -69,7 +69,6 @@ const EVENT_COLOR_CLASSES = [
   "bg-forty",
 ];
 
-// Helper function to create a unique key from staff ID and name
 const getStaffUniqueKey = (staffId: string, staffName: string): string => {
   return `${staffId}-${staffName}`;
 };
@@ -131,9 +130,7 @@ type CalendarContainerProps = {
 
 const CalendarContainer = ({ schedule: scheduleProp, auth }: CalendarContainerProps) => {
   const dispatch = useDispatch();
-  // Get schedule from Redux selector to ensure we have the latest state
   const scheduleFromRedux = useSelector(getSchedule);
-  // Use Redux schedule if available (has scheduleId), otherwise fall back to prop
   const schedule = scheduleFromRedux?.scheduleId ? scheduleFromRedux : scheduleProp;
   const calendarRef = useRef<FullCalendar>(null);
 
@@ -155,14 +152,12 @@ const CalendarContainer = ({ schedule: scheduleProp, auth }: CalendarContainerPr
   const staffColorMap = useMemo(() => {
     const map: Record<string, string> = {};
     if (schedule?.staffs && schedule.staffs.length > 0) {
-      // Sort staff by ID first, then by name for consistent ordering
       const sortedStaffs = [...schedule.staffs].sort((a: any, b: any) => {
         const idCompare = a.id.localeCompare(b.id);
         if (idCompare !== 0) return idCompare;
         return a.name.localeCompare(b.name);
       });
       
-      // Use unique key (ID + name) for color assignment
       sortedStaffs.forEach((staff: any, index: number) => {
         const uniqueKey = getStaffUniqueKey(staff.id, staff.name);
         map[uniqueKey] = EVENT_COLOR_CLASSES[index % EVENT_COLOR_CLASSES.length];
@@ -176,13 +171,11 @@ const CalendarContainer = ({ schedule: scheduleProp, auth }: CalendarContainerPr
       return EVENT_COLOR_CLASSES[0];
     }
     
-    // If staffName is provided, use unique key; otherwise try to find staff by ID
     if (staffName) {
       const uniqueKey = getStaffUniqueKey(staffId, staffName);
       return staffColorMap[uniqueKey] || EVENT_COLOR_CLASSES[0];
     }
     
-    // Fallback: try to find staff by ID to get name
     const staff = schedule?.staffs?.find((s: any) => s.id === staffId);
     if (staff) {
       const uniqueKey = getStaffUniqueKey(staff.id, staff.name);
@@ -269,9 +262,7 @@ const CalendarContainer = ({ schedule: scheduleProp, auth }: CalendarContainerPr
       const shift = getShiftById(assignment.shiftId);
       const title = shift?.name || "Shift";
 
-      // Get staff name for unique color assignment
       const staff = getStaffById(assignment.staffId);
-      // Use staff color from staffColorMap to ensure each staff member has a unique color
       const colorClass = getStaffColorClassById(assignment.staffId, staff?.name);
 
       const work: EventInput = {
@@ -313,7 +304,6 @@ const CalendarContainer = ({ schedule: scheduleProp, auth }: CalendarContainerPr
     pairList.forEach((pair: any) => {
       if (pair.startDate && pair.endDate && pair.staffId) {
         const pairDateRange = getDatesBetween(pair.startDate, pair.endDate);
-        // Get staff name for unique color assignment
         const pairedStaff = getStaffById(pair.staffId);
         const pairedStaffColorClass = getStaffColorClassById(pair.staffId, pairedStaff?.name);
         
@@ -375,7 +365,6 @@ const CalendarContainer = ({ schedule: scheduleProp, auth }: CalendarContainerPr
     const event = dropInfo.event;
     const assignmentId = event.id;
 
-    // Get the original assignment from Redux schedule data
     const currentSchedule = scheduleFromRedux?.scheduleId ? scheduleFromRedux : scheduleProp;
     const originalAssignment = currentSchedule?.assignments?.find(
       (assign: any) => assign.id === assignmentId
@@ -385,14 +374,11 @@ const CalendarContainer = ({ schedule: scheduleProp, auth }: CalendarContainerPr
       return;
     }
 
-    // Parse the original assignment times
     const originalStart = dayjs(originalAssignment.shiftStart);
     const originalEnd = dayjs(originalAssignment.shiftEnd);
 
-    // Get the new date from the dropped event (FullCalendar updates the event's date)
     const newDate = dayjs(dropInfo.event.start);
 
-    // Preserve the original time (hours, minutes, seconds) but use the new date
     const newShiftStart = newDate
       .hour(originalStart.hour())
       .minute(originalStart.minute())
@@ -400,15 +386,12 @@ const CalendarContainer = ({ schedule: scheduleProp, auth }: CalendarContainerPr
       .millisecond(0)
       .toISOString();
 
-    // Calculate the duration between original start and end to preserve it
     const duration = originalEnd.diff(originalStart, "millisecond");
 
-    // Apply the same duration to the new start time
     const newShiftEnd = dayjs(newShiftStart)
       .add(duration, "millisecond")
       .toISOString();
 
-    // Dispatch the update action to Redux to persist the change
     dispatch(
       updateAssignment({
         assignmentId,
