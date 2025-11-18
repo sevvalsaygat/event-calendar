@@ -3,9 +3,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 
 import type { ScheduleInstance } from "../../models/schedule";
 import type { UserInstance } from "../../models/user";
+import { updateAssignment } from "../../store/schedule/actions";
+import { getSchedule } from "../../store/schedule/selector";
 
 import FullCalendar from "@fullcalendar/react";
 
@@ -66,21 +69,8 @@ const EVENT_COLOR_CLASSES = [
   "bg-forty",
 ];
 
-const getEventColorClass = (staffId?: string, shiftId?: string) => {
-  if (!staffId || !shiftId) {
-    return EVENT_COLOR_CLASSES[0];
-  }
-
-  const key = `${staffId}-${shiftId}`;
-  let hash = 0;
-
-  for (let i = 0; i < key.length; i++) {
-    hash = (hash << 5) - hash + key.charCodeAt(i);
-    hash |= 0;
-  }
-
-  const index = Math.abs(hash) % EVENT_COLOR_CLASSES.length;
-  return EVENT_COLOR_CLASSES[index];
+const getStaffUniqueKey = (staffId: string, staffName: string): string => {
+  return `${staffId}-${staffName}`;
 };
 
 const COLOR_CLASS_TO_HEX: Record<string, string> = {
@@ -138,7 +128,10 @@ type CalendarContainerProps = {
   auth: UserInstance;
 };
 
-const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
+const CalendarContainer = ({ schedule: scheduleProp, auth }: CalendarContainerProps) => {
+  const dispatch = useDispatch();
+  const scheduleFromRedux = useSelector(getSchedule);
+  const schedule = scheduleFromRedux?.scheduleId ? scheduleFromRedux : scheduleProp;
   const calendarRef = useRef<FullCalendar>(null);
 
   const [events, setEvents] = useState<EventInput[]>([]);
@@ -159,22 +152,37 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
   const staffColorMap = useMemo(() => {
     const map: Record<string, string> = {};
     if (schedule?.staffs && schedule.staffs.length > 0) {
-      const sortedStaffs = [...schedule.staffs].sort((a: any, b: any) => 
-        a.id.localeCompare(b.id)
-      );
+      const sortedStaffs = [...schedule.staffs].sort((a: any, b: any) => {
+        const idCompare = a.id.localeCompare(b.id);
+        if (idCompare !== 0) return idCompare;
+        return a.name.localeCompare(b.name);
+      });
       
       sortedStaffs.forEach((staff: any, index: number) => {
-        map[staff.id] = EVENT_COLOR_CLASSES[index % EVENT_COLOR_CLASSES.length];
+        const uniqueKey = getStaffUniqueKey(staff.id, staff.name);
+        map[uniqueKey] = EVENT_COLOR_CLASSES[index % EVENT_COLOR_CLASSES.length];
       });
     }
     return map;
   }, [schedule?.staffs]);
 
-  const getStaffColorClassById = (staffId?: string): string => {
+  const getStaffColorClassById = (staffId?: string, staffName?: string): string => {
     if (!staffId) {
       return EVENT_COLOR_CLASSES[0];
     }
-    return staffColorMap[staffId] || EVENT_COLOR_CLASSES[0];
+    
+    if (staffName) {
+      const uniqueKey = getStaffUniqueKey(staffId, staffName);
+      return staffColorMap[uniqueKey] || EVENT_COLOR_CLASSES[0];
+    }
+    
+    const staff = schedule?.staffs?.find((s: any) => s.id === staffId);
+    if (staff) {
+      const uniqueKey = getStaffUniqueKey(staff.id, staff.name);
+      return staffColorMap[uniqueKey] || EVENT_COLOR_CLASSES[0];
+    }
+    
+    return EVENT_COLOR_CLASSES[0];
   };
 
   const getPlugins = () => {
@@ -254,7 +262,8 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
       const shift = getShiftById(assignment.shiftId);
       const title = shift?.name || "Shift";
 
-      const colorClass = getEventColorClass(assignment.staffId, assignment.shiftId);
+      const staff = getStaffById(assignment.staffId);
+      const colorClass = getStaffColorClassById(assignment.staffId, staff?.name);
 
       const work: EventInput = {
         id: assignment.id,
@@ -295,7 +304,8 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
     pairList.forEach((pair: any) => {
       if (pair.startDate && pair.endDate && pair.staffId) {
         const pairDateRange = getDatesBetween(pair.startDate, pair.endDate);
-        const pairedStaffColorClass = getStaffColorClassById(pair.staffId);
+        const pairedStaff = getStaffById(pair.staffId);
+        const pairedStaffColorClass = getStaffColorClassById(pair.staffId, pairedStaff?.name);
         
         pairDateRange.forEach((date) => {
           pairDates[date] = pairedStaffColorClass;
@@ -351,6 +361,46 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
     });
   };
 
+  const handleEventDrop = (dropInfo: any) => {
+    const event = dropInfo.event;
+    const assignmentId = event.id;
+
+    const currentSchedule = scheduleFromRedux?.scheduleId ? scheduleFromRedux : scheduleProp;
+    const originalAssignment = currentSchedule?.assignments?.find(
+      (assign: any) => assign.id === assignmentId
+    );
+
+    if (!originalAssignment) {
+      return;
+    }
+
+    const originalStart = dayjs(originalAssignment.shiftStart);
+    const originalEnd = dayjs(originalAssignment.shiftEnd);
+
+    const newDate = dayjs(dropInfo.event.start);
+
+    const newShiftStart = newDate
+      .hour(originalStart.hour())
+      .minute(originalStart.minute())
+      .second(originalStart.second())
+      .millisecond(0)
+      .toISOString();
+
+    const duration = originalEnd.diff(originalStart, "millisecond");
+
+    const newShiftEnd = dayjs(newShiftStart)
+      .add(duration, "millisecond")
+      .toISOString();
+
+    dispatch(
+      updateAssignment({
+        assignmentId,
+        shiftStart: newShiftStart,
+        shiftEnd: newShiftEnd,
+      }) as any
+    );
+  };
+
   return (
     <div className="calendar-section">
       <div className="calendar-wrapper">
@@ -396,6 +446,7 @@ const CalendarContainer = ({ schedule, auth }: CalendarContainerProps) => {
             <RenderEventContent eventInfo={eventInfo} />
           )}
           eventClick={handleEventClick}
+          eventDrop={handleEventDrop}
           datesSet={(info: any) => {
             const prevButton = document.querySelector(
               ".fc-prev-button"
