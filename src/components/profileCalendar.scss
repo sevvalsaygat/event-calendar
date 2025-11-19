@@ -68,11 +68,14 @@
 .right-content-area {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 5px;
   flex: 1;
   min-width: 0;
   max-width: 100%;
   margin: 0 auto;
+  height: calc(100vh - 40px);
+  overflow: hidden;
+  min-height: 0;
 }
 
 .profile-section {
@@ -103,16 +106,44 @@
 
 
 .calendar-section {
-  background-color: #fff;
-  padding: 16px;
-  border-radius: 8px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  background-color: transparent;
+  padding: 16px 0 16px 16px;
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  width: 100%;
+  margin: -20px -30px 0 -22px;
 }
 
 .calendar-wrapper {
-  min-height: 400px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: scale(0.95);
+  transform-origin: center center;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+
+  .fc {
+    height: 100% !important;
+    display: flex;
+    flex-direction: column;
+    background-color: #e9e9e8;
+  }
+
+  .fc-view-harness {
+    flex: 1;
+    min-height: 0;
+  }
 }
 
 .calendar-section {
@@ -150,8 +181,96 @@
     width: 100% !important;
   }
 
+  // Calendar header (month/year) styling
+  .fc-header-toolbar,
+  .fc-toolbar {
+    background-color: #bfbebf;
+    padding: 10px 30px 10px 30px;
+    border-radius: 20px;
+  }
+
+  .fc-toolbar-title {
+    background-color: #bfbebf;
+    color: #610632 !important;
+    font-size: 25px;
+    font-weight: 500;
+    letter-spacing: 3px;
+  }
+
+  // Calendar navigation buttons styling
+  .fc-today-button,
+  .fc-prev-button,
+  .fc-next-button {
+    background-color: #8a0055 !important;
+    border-color: #8a0055 !important;
+    color: white !important;
+  }
+
+  .fc-today-button:hover,
+  .fc-prev-button:hover,
+  .fc-next-button:hover {
+    background-color: #a10465 !important;
+    border-color: #a10465 !important;
+  }
+
+  // Pink text styling for calendar
+  .fc-daygrid-day-number {
+    color: #540218 !important;
+  }
+
+  .fc-col-header-cell,
+  .fc-col-header-cell-cushion {
+    color: #7b0927 !important;
+  }
+
+  .fc-col-header-cell {
+    background-color: rgb(217, 216, 216) !important;
+  }
+
+  // Red grid lines for calendar
+  .fc-daygrid-day,
+  .fc-daygrid-day-frame,
+  .fc-col-header-cell,
+  .fc-daygrid-day-top,
+  .fc-daygrid-day-number,
+  .fc-daygrid-body,
+  .fc-daygrid-table,
+  .fc-day,
+  .fc-daygrid-day-events,
+  .fc-scrollgrid,
+  .fc-scrollgrid-section,
+  .fc-scrollgrid-sync-table,
+  .fc-daygrid-table td,
+  .fc-daygrid-table th,
+  .fc-col-header-cell,
+  .fc-daygrid-day-frame {
+    border-color: rgb(64, 1, 88) !important;
+  }
+
+  // Ensure all table borders are red
+  .fc-daygrid-table {
+    border-collapse: separate;
+    
+    td, th {
+      border-color: red !important;
+      border-style: solid !important;
+    }
+  }
+
+  // Right and bottom borders of calendar to match grid color
+  .fc,
+  .fc-view-harness,
+  .fc-scrollgrid {
+    border-right-width: 1px !important;
+    border-bottom-width: 1px !important;
+  }
+
+  .fc-scrollgrid {
+    overflow: visible !important;
+  }
+
   .fc-scroller {
-    padding-right: 10px;
+    padding-right: 0 !important;
 
     .fc-daygrid-body-unbalanced {
       width: 100% !important;
@@ -167,7 +286,7 @@
   }
 
   .fc-scroller::-webkit-scrollbar-track {
-    background: #ffffff;
+    background: #e9e9e8;
     box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.2);
   }
 
