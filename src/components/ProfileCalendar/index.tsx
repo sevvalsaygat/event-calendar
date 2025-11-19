@@ -24,7 +24,6 @@ const ProfileCalendar = () => {
   const schedule = useSelector(getSchedule);
   const [selectedStaffId, setSelectedStaffId] = useState<string | null>(null);
   
-  // Sync language with auth user's language preference
   useLanguage(auth?.language);
 
   useEffect(() => {

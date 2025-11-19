@@ -5,7 +5,6 @@ import "../profileCalendar.scss";
 const LanguageSelector = () => {
   const { t, i18n } = useTranslation();
 
-  // Get base language code (e.g., 'tr' from 'tr-TR' or 'tr')
   const currentLang = i18n.language.split('-')[0];
 
   const handleLanguageChange = (lang: 'en' | 'tr') => {

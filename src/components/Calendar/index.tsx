@@ -18,7 +18,6 @@ import dayGridPlugin from "@fullcalendar/daygrid";
 
 import type { EventInput } from "@fullcalendar/core/index.js";
 
-// Import FullCalendar Turkish locale (English is default, no import needed)
 import trLocale from "@fullcalendar/core/locales/tr";
 
 import "../profileCalendar.scss";
@@ -136,16 +135,14 @@ type CalendarContainerProps = {
 };
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-const CalendarContainer = ({ schedule: scheduleProp, auth, selectedStaffId: selectedStaffIdProp }: CalendarContainerProps) => {
+const CalendarContainer = ({ schedule: scheduleProp, auth: _auth, selectedStaffId: selectedStaffIdProp }: CalendarContainerProps) => {
   const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const scheduleFromRedux = useSelector(getSchedule);
   const schedule = scheduleFromRedux?.scheduleId ? scheduleFromRedux : scheduleProp;
   const calendarRef = useRef<FullCalendar>(null);
 
-  // Update dayjs locale based on i18n language
   useEffect(() => {
-    // Get base language code (e.g., 'tr' from 'tr-TR' or 'tr')
     const baseLang = i18n.language.split('-')[0];
     const locale = baseLang === 'tr' ? 'tr' : 'en';
     dayjs.locale(locale);
@@ -434,7 +431,6 @@ const CalendarContainer = ({ schedule: scheduleProp, auth, selectedStaffId: sele
           eventClick={handleEventClick}
           eventDrop={handleEventDrop}
           datesSet={(info: any) => {
-            // Use setTimeout to ensure buttons are updated after FullCalendar renders
             setTimeout(() => {
               const prevButton = document.querySelector(
                 ".fc-prev-button"
@@ -446,7 +442,6 @@ const CalendarContainer = ({ schedule: scheduleProp, auth, selectedStaffId: sele
                 ".fc-today-button"
               ) as HTMLButtonElement;
 
-              // Update initial date if needed
               if (
                 calendarRef?.current?.getApi().getDate() &&
                 !dayjs(schedule?.scheduleStartDate).isSame(
@@ -455,49 +450,35 @@ const CalendarContainer = ({ schedule: scheduleProp, auth, selectedStaffId: sele
               )
                 setInitialDate(calendarRef?.current?.getApi().getDate());
 
-              // Always ensure Today button is enabled - it should never be disabled
               if (todayButton) {
                 todayButton.disabled = false;
               }
 
-              // Only manage Previous/Next buttons if schedule data is available
               if (schedule?.scheduleStartDate && schedule?.scheduleEndDate) {
                 try {
-                  // Get the first day of the currently visible month
                   const viewStartDate = dayjs(info.start).startOf('month');
-                  // Get the first day of the schedule start month
                   const scheduleStartDate = dayjs(schedule.scheduleStartDate).startOf('month');
                   
-                  // Get the last day of the currently visible month
                   const viewEndDate = dayjs(info.end).subtract(1, 'day').startOf('month');
-                  // Get the first day of the schedule end month
                   const scheduleEndDate = dayjs(schedule.scheduleEndDate).startOf('month');
 
-                  // Only disable Previous if we're viewing the exact first month or earlier
-                  // Use isSameOrBefore to catch the exact boundary
                   const isAtStart = viewStartDate.isSameOrBefore(scheduleStartDate);
 
-                  // Only disable Next if we're viewing the exact last month or later
-                  // Use isSameOrAfter to catch the exact boundary
                   const isAtEnd = viewEndDate.isSameOrAfter(scheduleEndDate);
 
-                  // Update Previous button state
                   if (prevButton) {
                     prevButton.disabled = isAtStart;
                   }
 
-                  // Update Next button state
                   if (nextButton) {
                     nextButton.disabled = isAtEnd;
                   }
                 } catch (error) {
-                  // If there's any error in calculation, keep all buttons enabled
                   console.warn('Error calculating button states:', error);
                   if (prevButton) prevButton.disabled = false;
                   if (nextButton) nextButton.disabled = false;
                 }
               } else {
-                // If schedule data not available yet, keep all buttons enabled
                 if (prevButton) prevButton.disabled = false;
                 if (nextButton) nextButton.disabled = false;
               }

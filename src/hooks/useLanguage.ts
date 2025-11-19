@@ -7,14 +7,10 @@ export const useLanguage = (userLanguage?: string) => {
   const hasInitialized = useRef(false);
 
   useEffect(() => {
-    // Only run once on mount
-    // Priority: saved language from localStorage > userLanguage from auth > default 'en'
     if (!hasInitialized.current) {
-      // Check localStorage first - this is the source of truth for user preference
       const savedLanguage = AuthSession.getLanguage();
       
-      // Normalize saved language value
-      let languageToUse: string = 'en'; // Default to English
+      let languageToUse: string = 'en';
       
       if (savedLanguage) {
         const lang = typeof savedLanguage === 'string' ? savedLanguage : String(savedLanguage);
@@ -23,13 +19,10 @@ export const useLanguage = (userLanguage?: string) => {
           languageToUse = cleanedLang;
         }
       } else if (userLanguage && (userLanguage === 'en' || userLanguage === 'tr')) {
-        // Only use auth language if no saved preference exists
         languageToUse = userLanguage;
-        // Save it to localStorage for persistence
         AuthSession.setLanguage(userLanguage);
       }
       
-      // Apply the language if different from current
       const currentLang = i18n.language?.split('-')[0] || 'en';
       if (currentLang !== languageToUse) {
         i18n.changeLanguage(languageToUse);
@@ -37,12 +30,10 @@ export const useLanguage = (userLanguage?: string) => {
       
       hasInitialized.current = true;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // Empty deps - only run once on mount
+  }, []);
 
   const changeLanguage = (language: 'en' | 'tr') => {
     i18n.changeLanguage(language);
-    // Always save to localStorage when language changes
     AuthSession.setLanguage(language);
   };
 
