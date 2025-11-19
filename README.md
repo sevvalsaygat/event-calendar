@@ -4,6 +4,13 @@ An interactive workforce-planning dashboard that helps operations teams visualiz
 
 ---
 
+## 📸 Preview
+
+![Preview](./public/readme/calendar-preview.png)
+![Preview](./public/readme/calendar-preview2.png)
+
+---
+
 ## 🎯 Purpose & Scope
 - Provide staffing managers a single view of all shift assignments for a monthly schedule.
 - Offer drill-down insights per staff member (off days, pair periods, shift metadata).
