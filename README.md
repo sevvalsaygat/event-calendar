@@ -1,49 +1,126 @@
-# React Project - 2025
+# 📆 Event Calendar Platform 
 
-Merhaba, bu projede sizden belirtilen hataların giderilmesi ve yeni özelliklerin uygulamaya eklenmesi beklenmektedir.
+An interactive workforce-planning dashboard that helps operations teams visualize staff assignments, inspect shift details, and update schedules directly on a calendar. The project is built with React 19 + TypeScript on top of Vite and orchestrates state via Redux Toolkit, Redux-Saga, and FullCalendar.
 
-## 📦 Kurulum ve Başlatma Adımları
+---
 
-Projeyi çalıştırmak için aşağıdaki adımları takip edin:
+## 🎯 Purpose & Scope
+- Provide staffing managers a single view of all shift assignments for a monthly schedule.
+- Offer drill-down insights per staff member (off days, pair periods, shift metadata).
+- Enable in-browser editing (drag-and-drop) that persists to local storage so that what-if scenarios survive refreshes.
+- Demonstrate a production-ready architecture with localization, modular styling, and saga-based side effects that can be connected to real APIs later.
 
-```sh
-npm install --legacy-peer-deps
-npm run dev
+---
+
+## 🏗️ Architecture at a Glance
+```
+App (React 19 / Vite)
+├─ Store (Redux + Saga)
+│  ├─ auth: profile session bootstrap + language persistence
+│  ├─ schedule: assignment fetching, drag-drop updates, local storage sync
+│  └─ ui: global progress + toast triggers
+├─ ProfileCalendar (feature shell)
+│  ├─ Sidebar: staff picker + brand surface
+│  ├─ ProfileCard: greeting + role/email fallback
+│  ├─ LanguageSelector: TR/EN toggle backed by session storage
+│  └─ CalendarContainer: FullCalendar powered month grid,
+│       highlighting off days, pair days, modal for event details,
+│       drag/drop updates dispatched to Redux
+└─ i18n (react-i18next) seeded from `AuthSession` and locale JSON files
 ```
 
-## 🐞 Hata Düzeltmeleri ve 📌 İstekler
+Data mocks (`src/constants/api.ts`) emulate REST responses so the UI can run offline. Once backend endpoints are ready, replace the constants with Axios requests in the sagas.
 
-**1. ProfileCard Bileşeni – Rol Gösterimi** (15P)
-- Sorun: Kullanıcı profili henüz yüklenmemişken, ProfileCard bileşeninde role alanı gösterilemiyor.
-
-- Beklenen Davranış: Eğer state üzerinden profil datası henüz gelmemişse, localStorage içindeki role bilgisi kullanılmalı ve düzgün şekilde ekranda gösterilmelidir. Uygulama bu durumda hata vermemelidir.
-
-**2. Calendar Bug ve Event Detayı** (25P)
-- Sorun: projede CalendarContainer içerisindeki bir takım mantık ve değişkenlerin kullanım hatalarından dolayı eventler calendarda render olamıyor.
-
-- Beklenen Davranış: Bütün eventler yani assignmentlar takvimde görüntülenmeli ve bu görüntüleme seçili staff üzerindem olmalıdır.
-
-- Takvim üzerindeki eventlerin her biri kendine özel bir renk ile highlight edilmelidir. Bu renklendirme shift ve staff bazlı olmalıdır. Ek olarak, takvimdeki bir etkinliğe tıklandığında bir pop-up açılarak, ilgili etkinliğe ait personel adı, vardiya adı, tarih, başlangıç ve bitiş saatleri gibi tüm bilgilerin görüntülenmesi beklenmektedir.
-
-**4. Pair Günlerinin Altını Çizme** (25P)
-- Sorun: highlightedPair sınıfı tüm günlere uygulandığı için takvimdeki bütün günlerin altı çizili görünmekte.
-
-- Beklenen Davranış: Her personelin sahip olduğu pair listesi, o personelin başka bir personelle birlikte çalıştığı tarih aralıklarını belirtmektedir. Takvimde, seçili personelin bu tarih aralıklarına denk gelen günleri (pair günleri), highlightedPair sınıfı ile altı çizili olarak gösterilmelidir. Diğer günler normal şekilde görünmelidir.
-
-- Ek olarak beklenen davranış, her pair’in takvimde kendi rengiyle temsil edilmesidir. Yani, takvimde tıklanabilir durumda olan her personel farklı bir renkte gösterilmelidir. Örneğin, Tuba seçili personel ise ve 14. gün Esra ile bir pair oluşturuyorsa, Esra'nın rengi kırmızıysa, ayın 14'ü kırmızı alt çizgiyle vurgulanmalıdır.
-
-**5. Takvimde Sürükle-Bırak ile Event Güncelleme** (25P)
-- Beklenen Davranış: Takvimdeki bir etkinlik sürüklenerek günü değiştirildiğinde, bu değişiklik state/redux verisine yansıtılmalıdır yani selector ile redux üzerinden çekilen schedule verisine işlenilmelidir. Bu işlemlerin, ilgili bileşen içinde ve projenin store klasörü altında gerçekleştirilmesi gerekmektedir. (25P)
-
-**6. Tasarım Güncellemeleri** (10P + Ekstra)
-- Beklenti: Mevcut bileşenlerin görsel ve yapısal tasarımları elinizdeki verilere uygun şekilde iyileştirilmeli ve modern, kullanıcı dostu bir arayüz haline getirilmelidir.
-
-#
 ---
-#
- 
-📝 **Öneri**: Kullanıcı deneyimini artıracak şekilde yeniden düzenlemeler yapabilir, component hiyerarşisini sadeleştirebilir ve UI/UX anlamında profesyonel dokunuşlar ekleyebilirsiniz.
 
-**Her geliştirme adımında kodun okunabilirliğine, performansına ve bileşenlerin yeniden kullanılabilirliğine dikkat edilmesi beklenmektedir.Proje ile ilgili sorularınızı info@smart-maple.com adresine iletebilirsiniz.**
+## 🧰 Technology Stack
+- React 19, TypeScript 5.8, Vite 6 for fast DX.
+- Redux + Redux-Saga + Redux First History to coordinate async flows and navigation.
+- FullCalendar 6 (dayGrid + interaction plugins) for the scheduler UI.
+- dayjs for timezone-safe date math, including locale-aware rendering.
+- i18next + react-i18next with TR/EN dictionaries and storage-driven language sync.
+- Sass modules for Calendar and Sidebar theming, CSS Modules elsewhere.
 
-✨ Teşekkürler!
+---
+
+## 🚀 Getting Started
+1. 🔧 **Prerequisites**
+   - Node.js ≥ 20 (see `package.json` engines field).
+   - npm ≥ 10.
+2. 📦 **Install dependencies**
+   ```sh
+   npm install --legacy-peer-deps
+   ```
+3. ▶️ **Run the dev server**
+   ```sh
+   npm run dev
+   ```
+   Vite prints the local and network URLs. The mock APIs are bundled, so no additional services are required.
+4. 🏗️ **Build for production**
+   ```sh
+   npm run build
+   npm run preview
+   ```
+5. 🧹 **Lint the codebase**
+   ```sh
+   npm run lint
+   ```
+
+The default login context is auto-loaded from `profileResponse` and persisted through `AuthSession`, so no manual authentication is necessary during local development.
+
+---
+
+## 📁 Project Structure
+```
+src/
+├─ App.tsx              # Wraps the app with a configured Redux/Saga store
+├─ components/
+│  ├─ ProfileCalendar/  # Feature shell orchestrating sidebar + calendar
+│  ├─ Calendar/         # FullCalendar integration & event modal logic
+│  ├─ Sidebar/          # Staff list + styles
+│  ├─ LanguageSelector/ # TR/EN toggle bound to i18n + AuthSession
+│  └─ Profile/          # Welcome header using translated strings
+├─ store/
+│  ├─ auth/             # Profile saga, selectors, actions
+│  ├─ schedule/         # Fetch + drag/drop reducer, local storage persistence
+│  ├─ ui/               # Global loading flag & error toasts
+│  ├─ rootSaga.ts       # Saga aggregator
+│  └─ index.ts          # Store factory with Redux DevTools + history integration
+├─ hooks/useLanguage.ts # Syncs stored language with i18next and selectors
+├─ i18n/                # i18next config + locale JSON dictionaries
+├─ constants/           # Mock API payloads + shared keys
+└─ utils/               # Storage, session, logger helpers
+```
+
+---
+
+## ✅ Completed Work
+- **Profile role fallback** – `ProfileCalendar` now renders safe defaults (email + role) even before Redux completes, relying on `AuthSession` + `localStorage` values so that UI never crashes during cold start.  
+- **Calendar rendering + detail modal** – `CalendarContainer` rebuilds the assignment list whenever the selected staff changes, enforces valid date ranges, color-codes shifts per staff, and exposes a modal with staff, shift, date, and time details on click.  
+- **Pair day underline fix** – Pair ranges are expanded with `getDatesBetween`, mapped to staff-specific color classes, and only those dates get the `highlightedPair` underline with RGBA border colors.  
+- **Drag-and-drop persistence** – Dropping an event recalculates shift start/end using the original duration, dispatches `updateAssignment`, and the reducer mirrors the change to Redux state plus `localStorage` (keyed by scheduleId) so refreshes keep manual edits.  
+- **UI/UX refresh** – Sidebar branding, profile header, language selector, and modal all use a cohesive design system defined in `profileCalendar.scss` and `sidebar.scss`, improving readability and interaction affordances.  
+- **Localization hardening** – `useLanguage` hook + `LanguageSelector` keep i18n synchronized with session storage, validate user-supplied locales, and provide instant toggles without reloads.  
+
+Each bullet above reflects the issues enumerated in the original README backlog and confirms they are addressed in the current implementation.
+
+---
+
+## ✨ Feature Highlights
+- **Staff-focused navigation**: The sidebar filters assignments and pair information for the selected staff, tracking state in `ProfileCalendar`.
+- **Calendar experience**: FullCalendar is configured with TR/EN locales, first-day Monday, capped week counts, draggable events, and accessible custom day cells (off days + pair day hints).
+- **Event insights**: Clicking an assignment opens a focus-trapped modal listing staff, shift, and timing.
+- **Persistence-first editing**: Shift edits mark `assignment.isUpdated`, highlight in the grid, and survive reloads thanks to `utils/storage`.
+- **Internationalization**: TR/EN copies are stored in `src/i18n/locales`, and storage listeners keep multiple tabs synchronized.
+
+---
+
+## 🛠️ Configuration, Data & Extensibility
+- **Mock data**: `constants/api.ts` simulates `profileResponse` and `scheduleReponse`. Replace these with Axios calls once backend endpoints exist.
+- **Storage keys**: Shared inside `constants/common.ts` so both sagas and utilities use the same identifiers.
+- **Session abstraction**: `utils/session.ts` centralizes read/write logic (localStorage) for id, role, language, etc., avoiding direct browser calls from components.
+- **Adding locales**: Extend `i18n/config.ts` by registering new translation files and whitelisting the locale in `useLanguage`.
+
+---
+
+🎉 Happy coding! 
