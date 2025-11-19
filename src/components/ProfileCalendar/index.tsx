@@ -3,6 +3,7 @@
 import ProfileCard from "../Profile";
 import CalendarContainer from "../Calendar";
 import Sidebar from "../Sidebar";
+import LanguageSelector from "../LanguageSelector";
 
 import { useSelector } from "react-redux";
 import { getAuthUser } from "../../store/auth/selector";
@@ -12,6 +13,7 @@ import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { fetchSchedule } from "../../store/schedule/actions";
 import { setProfile } from "../../store/auth/actions";
+import { useLanguage } from "../../hooks/useLanguage";
 
 import "../profileCalendar.scss";
 
@@ -21,6 +23,9 @@ const ProfileCalendar = () => {
   const auth = useSelector(getAuthUser);
   const schedule = useSelector(getSchedule);
   const [selectedStaffId, setSelectedStaffId] = useState<string | null>(null);
+  
+  // Sync language with auth user's language preference
+  useLanguage(auth?.language);
 
   useEffect(() => {
     dispatch(setProfile() as any);
@@ -48,6 +53,7 @@ const ProfileCalendar = () => {
         onStaffSelect={handleStaffSelect}
       />
       <div className="profile-header-top-right">
+        <LanguageSelector />
         <div className="profile-header-info">
           <span className="profile-email">{userEmail}</span>
           <span className="profile-role">{userRole}</span>

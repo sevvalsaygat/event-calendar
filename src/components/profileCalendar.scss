@@ -662,3 +662,34 @@
   text-align: right;
   font-weight: 500;
 }
+
+.language-selector {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background-color: #ffffff;
+  border-radius: 6px;
+  padding: 2px;
+  border: 1px solid #19979c;
+}
+
+.language-button {
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  border: none;
+  background-color: transparent;
+  color: #19979c;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s;
+  
+  &:hover {
+    background-color: #e9f9fa;
+  }
+  
+  &.active {
+    background-color: #19979c;
+    color: #ffffff;
+  }
+}
