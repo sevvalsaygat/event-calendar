@@ -1,0 +1,18 @@
+{
+  "welcome": "Hoş Geldiniz",
+  "staffName": "Personel Adı",
+  "shiftName": "Vardiya Adı",
+  "date": "Tarih",
+  "startTime": "Başlangıç Saati",
+  "endTime": "Bitiş Saati",
+  "eventDetails": "Etkinlik Detayları",
+  "close": "Kapat",
+  "unknownStaff": "Bilinmeyen Personel",
+  "unknownShift": "Bilinmeyen Vardiya",
+  "shift": "Vardiya",
+  "staffMembers": "Personel Üyeleri",
+  "staffLogo": "Personel Logosu",
+  "language": "Dil",
+  "english": "İngilizce",
+  "turkish": "Türkçe"
+}

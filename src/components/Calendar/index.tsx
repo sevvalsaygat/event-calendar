@@ -4,6 +4,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 
 import type { ScheduleInstance } from "../../models/schedule";
 import type { UserInstance } from "../../models/user";
@@ -17,11 +18,15 @@ import dayGridPlugin from "@fullcalendar/daygrid";
 
 import type { EventInput } from "@fullcalendar/core/index.js";
 
+import trLocale from "@fullcalendar/core/locales/tr";
+
 import "../profileCalendar.scss";
 
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
+import "dayjs/locale/tr";
+import "dayjs/locale/en";
 
 dayjs.extend(utc);
 dayjs.extend(isSameOrBefore);
@@ -129,11 +134,19 @@ type CalendarContainerProps = {
   selectedStaffId: string | null;
 };
 
-const CalendarContainer = ({ schedule: scheduleProp, auth, selectedStaffId: selectedStaffIdProp }: CalendarContainerProps) => {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const CalendarContainer = ({ schedule: scheduleProp, auth: _auth, selectedStaffId: selectedStaffIdProp }: CalendarContainerProps) => {
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const scheduleFromRedux = useSelector(getSchedule);
   const schedule = scheduleFromRedux?.scheduleId ? scheduleFromRedux : scheduleProp;
   const calendarRef = useRef<FullCalendar>(null);
+
+  useEffect(() => {
+    const baseLang = i18n.language.split('-')[0];
+    const locale = baseLang === 'tr' ? 'tr' : 'en';
+    dayjs.locale(locale);
+  }, [i18n.language]);
 
   const [events, setEvents] = useState<EventInput[]>([]);
   const [highlightedDates, setHighlightedDates] = useState<string[]>([]);
@@ -260,7 +273,7 @@ const CalendarContainer = ({ schedule: scheduleProp, auth, selectedStaffId: sele
       const isValidDate = validDates().includes(assignmentDate);
 
       const shift = getShiftById(assignment.shiftId);
-      const title = shift?.name || "Shift";
+      const title = shift?.name || t("shift");
 
       const staff = getStaffById(assignment.staffId);
       const colorClass = getStaffColorClassById(assignment.staffId, staff?.name);
@@ -344,8 +357,8 @@ const CalendarContainer = ({ schedule: scheduleProp, auth, selectedStaffId: sele
     const endDate = dayjs(event.end);
 
     setSelectedEvent({
-      staffName: staff?.name || "Unknown Staff",
-      shiftName: shift?.name || event.title || "Unknown Shift",
+      staffName: staff?.name || t("unknownStaff"),
+      shiftName: shift?.name || event.title || t("unknownShift"),
       date: startDate.format("DD.MM.YYYY"),
       startTime: startDate.format("HH:mm"),
       endTime: endDate.format("HH:mm"),
@@ -397,7 +410,7 @@ const CalendarContainer = ({ schedule: scheduleProp, auth, selectedStaffId: sele
       <div className="calendar-wrapper">
         <FullCalendar
           ref={calendarRef}
-          locale={auth.language}
+          locale={i18n.language.split('-')[0] === 'tr' ? trLocale : undefined}
           plugins={getPlugins()}
           height="auto"
           handleWindowResize={true}
@@ -418,36 +431,58 @@ const CalendarContainer = ({ schedule: scheduleProp, auth, selectedStaffId: sele
           eventClick={handleEventClick}
           eventDrop={handleEventDrop}
           datesSet={(info: any) => {
-            const prevButton = document.querySelector(
-              ".fc-prev-button"
-            ) as HTMLButtonElement;
-            const nextButton = document.querySelector(
-              ".fc-next-button"
-            ) as HTMLButtonElement;
+            setTimeout(() => {
+              const prevButton = document.querySelector(
+                ".fc-prev-button"
+              ) as HTMLButtonElement;
+              const nextButton = document.querySelector(
+                ".fc-next-button"
+              ) as HTMLButtonElement;
+              const todayButton = document.querySelector(
+                ".fc-today-button"
+              ) as HTMLButtonElement;
 
-            if (
-              calendarRef?.current?.getApi().getDate() &&
-              !dayjs(schedule?.scheduleStartDate).isSame(
-                calendarRef?.current?.getApi().getDate()
+              if (
+                calendarRef?.current?.getApi().getDate() &&
+                !dayjs(schedule?.scheduleStartDate).isSame(
+                  calendarRef?.current?.getApi().getDate()
+                )
               )
-            )
-              setInitialDate(calendarRef?.current?.getApi().getDate());
+                setInitialDate(calendarRef?.current?.getApi().getDate());
 
-            const startDiff = dayjs(info.start)
-              .utc()
-              .diff(
-                dayjs(schedule.scheduleStartDate).subtract(1, "day").utc(),
-                "days"
-              );
-            const endDiff = dayjs(dayjs(schedule.scheduleEndDate)).diff(
-              info.end,
-              "days"
-            );
-            if (startDiff < 0 && startDiff > -35) prevButton.disabled = true;
-            else prevButton.disabled = false;
+              if (todayButton) {
+                todayButton.disabled = false;
+              }
 
-            if (endDiff < 0 && endDiff > -32) nextButton.disabled = true;
-            else nextButton.disabled = false;
+              if (schedule?.scheduleStartDate && schedule?.scheduleEndDate) {
+                try {
+                  const viewStartDate = dayjs(info.start).startOf('month');
+                  const scheduleStartDate = dayjs(schedule.scheduleStartDate).startOf('month');
+                  
+                  const viewEndDate = dayjs(info.end).subtract(1, 'day').startOf('month');
+                  const scheduleEndDate = dayjs(schedule.scheduleEndDate).startOf('month');
+
+                  const isAtStart = viewStartDate.isSameOrBefore(scheduleStartDate);
+
+                  const isAtEnd = viewEndDate.isSameOrAfter(scheduleEndDate);
+
+                  if (prevButton) {
+                    prevButton.disabled = isAtStart;
+                  }
+
+                  if (nextButton) {
+                    nextButton.disabled = isAtEnd;
+                  }
+                } catch (error) {
+                  console.warn('Error calculating button states:', error);
+                  if (prevButton) prevButton.disabled = false;
+                  if (nextButton) nextButton.disabled = false;
+                }
+              } else {
+                if (prevButton) prevButton.disabled = false;
+                if (nextButton) nextButton.disabled = false;
+              }
+            }, 0);
           }}
           dayCellContent={({ date }) => {
             const found = validDates().includes(
@@ -482,34 +517,34 @@ const CalendarContainer = ({ schedule: scheduleProp, auth, selectedStaffId: sele
         <div className="event-modal-overlay" onClick={() => setSelectedEvent(null)}>
           <div className="event-modal" onClick={(e) => e.stopPropagation()}>
             <div className="event-modal-header">
-              <h3>Event Details</h3>
+              <h3>{t("eventDetails")}</h3>
               <button
                 className="event-modal-close"
                 onClick={() => setSelectedEvent(null)}
-                aria-label="Close"
+                aria-label={t("close")}
               >
                 ×
               </button>
             </div>
             <div className="event-modal-content">
               <div className="event-detail-row">
-                <span className="event-detail-label">Staff Name:</span>
+                <span className="event-detail-label">{t("staffName")}:</span>
                 <span className="event-detail-value">{selectedEvent.staffName}</span>
               </div>
               <div className="event-detail-row">
-                <span className="event-detail-label">Shift Name:</span>
+                <span className="event-detail-label">{t("shiftName")}:</span>
                 <span className="event-detail-value">{selectedEvent.shiftName}</span>
               </div>
               <div className="event-detail-row">
-                <span className="event-detail-label">Date:</span>
+                <span className="event-detail-label">{t("date")}:</span>
                 <span className="event-detail-value">{selectedEvent.date}</span>
               </div>
               <div className="event-detail-row">
-                <span className="event-detail-label">Start Time:</span>
+                <span className="event-detail-label">{t("startTime")}:</span>
                 <span className="event-detail-value">{selectedEvent.startTime}</span>
               </div>
               <div className="event-detail-row">
-                <span className="event-detail-label">End Time:</span>
+                <span className="event-detail-label">{t("endTime")}:</span>
                 <span className="event-detail-value">{selectedEvent.endTime}</span>
               </div>
             </div>

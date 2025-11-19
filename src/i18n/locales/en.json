@@ -1,0 +1,18 @@
+{
+  "welcome": "Welcome",
+  "staffName": "Staff Name",
+  "shiftName": "Shift Name",
+  "date": "Date",
+  "startTime": "Start Time",
+  "endTime": "End Time",
+  "eventDetails": "Event Details",
+  "close": "Close",
+  "unknownStaff": "Unknown Staff",
+  "unknownShift": "Unknown Shift",
+  "shift": "Shift",
+  "staffMembers": "Staff Members",
+  "staffLogo": "Staff Logo",
+  "language": "Language",
+  "english": "English",
+  "turkish": "Turkish"
+}

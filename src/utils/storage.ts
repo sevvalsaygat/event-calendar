@@ -21,7 +21,14 @@ class Storage {
     if (Storage.isLocalStorageSupported()) value = window.localStorage.getItem(key) ?? '';
     else value = Cookies.get(key);
 
-    if (value && value != 'undefined') value = JSON.parse(value);
+    if (value && value != 'undefined') {
+      try {
+        value = JSON.parse(value);
+      } catch (e) {
+        // If parsing fails, it might be stored as a plain string, return as-is
+        return value;
+      }
+    }
 
     return value;
   }
