@@ -1,0 +1,150 @@
+.sidebar {
+  width: 270px;
+  min-width: 270px;
+  background: linear-gradient(180deg, #251c25 0%, #4c2d4c 50%, #270c27 100%);
+  border-radius: 0 60px 50px 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  margin-left: 0;
+  position: fixed;
+  left: 0;
+  top: 0;
+}
+
+.sidebar-header {
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sidebar-divider {
+  height: 2px;
+  background-color: #c1bfbf17;
+  margin: 0 18px;
+  flex-shrink: 0;
+}
+
+.sidebar-logo {
+  width: 70px;
+  height: auto;
+  max-height: 70px;
+  object-fit: contain;
+}
+
+.sidebar-heading {
+  margin: 0 0 20px 0;
+  padding: 12px 20px;
+  font-size: 15px;
+  font-weight: 300;
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+
+  .sidebar-heading-icon {
+    flex-shrink: 0;
+    
+    path {
+      fill: #d5d5d5;
+    }
+  }
+
+  span {
+    flex: 1;
+  }
+}
+
+.sidebar-content {
+  padding: 8px 0;
+  margin-bottom: 30px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+
+  // Always show scrollbar for Chrome, Safari and Opera
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgb(237, 226, 226);
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  // Always show scrollbar for IE, Edge and Firefox
+  -ms-overflow-style: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+.sidebar-staff-item {
+  margin: 0 18px;
+  padding: 3px 0px 3px 22px;
+  display: flex;
+  align-items: center;
+  background: transparent;
+  color: #e1dede;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 0 10px 10px 0;
+  text-transform: capitalize;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 300;
+  letter-spacing: 0.5px;
+  position: relative;
+  min-height: 40px;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.418);
+    border-color: rgba(255, 255, 255, 0.281);
+    border-radius: 0 10px 10px 0;
+    color: #ffffff;
+    font-weight: 600;
+
+    span {
+      color: #ffffff;
+    }
+  }
+
+  &.active {
+    background: rgba(255, 255, 255, 0.256);
+    border: 1px solid rgba(255, 255, 255, 0.391);
+    border-left: 20px solid #4d9ec5;
+    border-radius: 0 10px 10px 0;
+    font-weight: 600;
+    color: #ffffff;
+
+    span {
+      font-weight: 600;
+    }
+  }
+
+  span {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 1.4;
+  }
+}
+

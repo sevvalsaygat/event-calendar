@@ -1,5 +1,4 @@
 import type { UserInstance } from "../../models/user";
-import AuthSession from "../../utils/session";
 import "../profileCalendar.scss";
 
 type ProfileCardProps = {
@@ -11,8 +10,6 @@ const ProfileCard = ({ profile }: ProfileCardProps) => {
     <div className="profile-section">
       <div className="profile-info">
         <h2>Welcome, {profile?.name}</h2>
-        <p>{profile?.email ?? AuthSession.getEmail()}</p>
-        <p>{profile?.role?.name ?? AuthSession.getRoles()}</p>
       </div>
     </div>
   );
